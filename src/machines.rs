@@ -15,7 +15,7 @@ pub static SNES_NTSC: CatalogEntry = CatalogEntry {
     name: "snes-ntsc",
     summary: "Super Nintendo / Super Famicom, NTSC (65C816 5A22, S-PPU at 60 Hz, SPC700 + S-DSP)",
     media: &["cart"],
-    source: include_str!("../../../machines/snes-ntsc.machine"),
+    source: include_str!("../machines/snes-ntsc.machine"),
 };
 
 /// The PAL Super Nintendo: the same board on the PAL master crystal.
@@ -25,7 +25,7 @@ pub static SNES_PAL: CatalogEntry = CatalogEntry {
     name: "snes-pal",
     summary: "Super Nintendo, PAL (the same board on a 21.281 MHz master, S-PPU at 50 Hz)",
     media: &["cart"],
-    source: include_str!("../../../machines/snes-pal.machine"),
+    source: include_str!("../machines/snes-pal.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

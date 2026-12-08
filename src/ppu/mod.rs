@@ -88,11 +88,11 @@ pub mod timing;
 #[cfg(test)]
 mod tests;
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::clock::{ClockForest, ClockResult, DomainId};
 use crate::core::device::{
@@ -789,7 +789,7 @@ impl Device for SnesPpu {
 
     fn export(&self, which: ExportId) -> Option<Export> {
         (which == ExportId::SNES_PPU_BEAM).then(|| {
-            Export::Opaque(Arc::clone(&self.beam) as Arc<dyn core::any::Any + Send + Sync>)
+            Export::Opaque(Arc::clone(&self.beam) as Arc<dyn ::core::any::Any + Send + Sync>)
         })
     }
 

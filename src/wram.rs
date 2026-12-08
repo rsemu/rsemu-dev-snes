@@ -29,10 +29,10 @@
 //! Sources: nocash fullsnes, "SNES Memory Work RAM Access"; the SNESdev wiki,
 //! "WRAM". No emulator source of any licence was consulted (`ROADMAP.md` §1).
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::sync::Arc;
 use alloc::vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

@@ -126,7 +126,7 @@ pub mod capture {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if something else already claimed this
+    /// [`crate::core::Error::Config`] if something else already claimed this
     /// build's capture table.
     pub fn install(options: &mut BuildOptions) -> Result<()> {
         let ppus: Arc<Captured<SnesPpu>> =

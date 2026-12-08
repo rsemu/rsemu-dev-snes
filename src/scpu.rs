@@ -114,10 +114,10 @@
 //! wiki** ("MMIO registers", "DMA registers", "Timing"). No emulator source of
 //! any licence was consulted (`ROADMAP.md` §1).
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::{Arc, Weak};
-use core::fmt;
 
 use crate::core::device::{
     Arbitration, CycleGate, Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx,

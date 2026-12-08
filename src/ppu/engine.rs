@@ -1,10 +1,10 @@
 //! The S-PPU's state and its beam: memories, the register file, and the walk
 //! from one timing boundary to the next.
 
+use ::core::fmt;
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::error::{Error, Result};
 use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
@@ -187,10 +187,10 @@ impl Engine {
             )
         } else {
             (
-                core::mem::take(&mut self.vram),
-                core::mem::take(&mut self.cgram),
-                core::mem::take(&mut self.oam),
-                core::mem::take(&mut self.fb),
+                ::core::mem::take(&mut self.vram),
+                ::core::mem::take(&mut self.cgram),
+                ::core::mem::take(&mut self.oam),
+                ::core::mem::take(&mut self.fb),
             )
         };
         let extlatch = self.extlatch;

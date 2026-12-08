@@ -1,0 +1,131 @@
+[package]
+name          = "rsemu-dev-snes"
+version       = "0.1.0"
+edition       = "2024"
+# The floor rsemu holds to (its Cargo.toml says why); CI builds on it.
+rust-version  = "1.91"
+authors       = ["Karpeles Lab Inc."]
+license       = "MIT"
+description   = "Super Nintendo hardware and boards for the rsemu emulator"
+repository    = "https://github.com/rsemu/rsemu-dev-snes"
+homepage      = "https://github.com/rsemu/rsemu"
+readme        = "README.md"
+keywords      = ["emulator", "emulation", "no_std"]
+categories    = ["emulators", "no-std"]
+# What ships is what a dependent compiles: `src/` and the files it
+# `include_str!`s. Tests, docs, scripts and CI stay in the repository, and so
+# do the in-tree unit-test files, which only `cfg(test)` declares.
+exclude = [
+    "/.github",
+    "/docs",
+    "/scripts",
+    "/tests",
+    "/fuzz",
+    "/benches",
+    "/CLAUDE.md",
+    "/release-plz.toml",
+    "/CHANGELOG.md",
+    "/src/**/tests.rs",
+    "/src/**/tests/",
+    "/src/**/tests_*.rs",
+    "/src/**/*tests.rs",
+    "/src/**/conformance.rs",
+    "/machines/tests",
+]
+
+[dependencies]
+rsemu-core = { version = "0.1", default-features = false }
+rsemu-cpu-w65c816 = { version = "0.1", default-features = false }
+rsemu-cpu-spc700 = { version = "0.1", default-features = false }
+
+[dev-dependencies]
+rsemu-core = { version = "0.1", features = ["test-support"] }
+
+[features]
+# `std` is a default feature, as in rsemu: `--no-default-features` is the
+# `no_std` build. A dependent names exactly the components it wants; every
+# component feature has the same name as in rsemu, and a name that belongs to
+# another rsemu crate is forwarded to it (docs/split/design.md §3).
+default = ["std", "dev-snes"]
+
+# The SNES's chips (src/dev/snes), one feature for all of them -- crates.io
+# caps a crate at 300 features. `no_std + alloc`, no dependencies beyond the
+# two CPU cores the S-CPU and the S-SMP embed:
+#
+# The SNES cartridge (src/dev/snes/cart.rs): the ROM and battery SRAM behind
+# the A-bus, decoded LoROM, HiROM or ExHiROM by the internal header (scored,
+# since images carry no flag saying which header is real) or by `map`. Written
+# from nocash fullsnes and the SNESdev wiki. `no_std + alloc`, no dependencies.
+#
+# The SNES S-CPU's on-chip peripherals (src/dev/snes/scpu.rs, class
+# `snes.scpu`): the 5A22's registers at $4200-$421F and $4016/$4017 -- NMI and
+# the H/V timer IRQ, the multiplier and divider, the automatic and manual
+# joypad reads -- the eight DMA/HDMA channels at $4300-$437F, DRAM refresh,
+# and the 6/8/12-clock bus speed with FastROM, published to the 65C816 as its
+# access-timing provider and `/RDY` gate. Times its events by the S-PPU's
+# beam. Plus the SNES pad seam (src/dev/snes/input.rs). Written from nocash
+# fullsnes and the SNESdev wiki. `no_std + alloc`, no dependencies.
+#
+# The SNES S-PPU (src/dev/snes/ppu): the 5C77/5C78 pair behind $2100-$213F on
+# the B-bus -- 64 KiB VRAM, CGRAM and OAM with their access latches, BG modes
+# 0-7 (offset-per-tile, hires, mode 7 and EXTBG), sprites with the 32/34
+# per-line limits, mosaic, both windows, main/sub screens and colour math,
+# interlace up to 512x478, and the beam timing (long dots, the short and long
+# lines) as vblank/hblank levels plus a published beam handle the S-CPU builds
+# NMI, H/V IRQ and the counter latch on. Written from nocash fullsnes and the
+# SNESdev wiki. `no_std + alloc`, no dependencies.
+#
+# The SNES S-SMP (src/dev/snes/apu.rs, class `snes.apu`): the audio unit's
+# processor side. Contains the SPC700 (cpu-spc700) with 64 KiB of audio RAM,
+# the $F0-$FF registers, the three timers on their 8 kHz / 64 kHz prescalers,
+# the four CPU ports (region `cpuio`, mapped at $2140-$217F), and a clean-room
+# boot ROM written from the documented upload protocol -- Nintendo's is not
+# shipped; an optional `ipl` media property takes a real dump. Drives the S-DSP
+# through `dsp_seam::SDsp`, constructing the S-DSP's chip, and publishes
+# 32 kHz stereo to `host::audio::snes`. `no_std + alloc`, no dependencies.
+#
+# The SNES S-DSP (src/dev/snes/dsp.rs): the sound generator in the audio unit.
+# Eight voices of BRR sample decoding with the four filters and the hardware's
+# 15-bit wraparound, the 512-entry Gaussian interpolator with its overflow,
+# pitch modulation, the noise LFSR, ADSR and GAIN envelopes on the shared rate
+# counter, the KON/KOFF poll and its five-sample delay, and the echo unit: a
+# ring buffer in audio RAM, the 8-tap FIR, feedback and the write-disable flag.
+# Scheduled on fullsnes's 32-slot per-sample timeline; integer arithmetic only.
+# Exposes the `SDsp` seam the S-SMP drives. `no_std + alloc`, no dependencies.
+dev-snes = ["rsemu-cpu-spc700/cpu-spc700", "rsemu-cpu-w65c816/cpu-w65c816"]
+
+# The Super Nintendo as a machine (machines/snes-ntsc.machine and
+# machines/snes-pal.machine plus the classes they name): the 5A22 -- a 65C816
+# with its on-chip peripherals -- the S-PPU, the audio unit (SPC700 + S-DSP),
+# WRAM and a LoROM/HiROM/ExHiROM cartridge. `rsemu run snes-ntsc --media
+# cart=game.sfc`. docs/platforms/snes.md has the account. Adds no dependencies.
+machine-snes = ["dev-snes", "rsemu-cpu-spc700/cpu-spc700", "rsemu-cpu-w65c816/cpu-w65c816"]
+
+# Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
+# every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
+std = ["rsemu-core/std", "rsemu-cpu-spc700/std", "rsemu-cpu-w65c816/std"]
+
+# `core`'s `trace`, forwarded: the code here names it.
+trace = ["rsemu-core/trace", "rsemu-cpu-spc700/trace", "rsemu-cpu-w65c816/trace"]
+
+[lints.rust]
+# Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
+unsafe_code       = "deny"
+missing_docs      = "warn"
+unreachable_pub   = "warn"
+
+[lints.clippy]
+# Guest arithmetic wraps by definition, so the intent is spelled out at every
+# site rather than inherited from the build profile.
+arithmetic_side_effects = "allow"
+
+# See rsemu's Cargo.toml: full DWARF makes the test binaries enormous.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

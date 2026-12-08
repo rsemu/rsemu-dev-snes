@@ -253,7 +253,7 @@ impl Engine {
         // overflow flags are set by evaluation, not by display.
         self.render_obj(v, &mut layers);
 
-        let windows: [[bool; 256]; 6] = core::array::from_fn(|i| {
+        let windows: [[bool; 256]; 6] = ::core::array::from_fn(|i| {
             let sel = (self.r.wsel[i / 2] >> (4 * (i % 2))) & 0x0F;
             let logic = if i < 4 {
                 self.r.wbglog >> (2 * i)

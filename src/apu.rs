@@ -75,12 +75,12 @@
 //! *APU* document for the timer stages. No emulator source of any licence was
 //! consulted.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use super::dsp_seam::{Aram, SDsp};
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};

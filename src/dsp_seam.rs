@@ -17,7 +17,7 @@ pub trait Aram {
 }
 
 /// The S-DSP as the SMP drives it.
-pub trait SDsp: Send + Sync + core::fmt::Debug {
+pub trait SDsp: Send + Sync + ::core::fmt::Debug {
     /// $F3 read with DSPADDR's low 7 bits (the mirror rule for addr ≥ 0x80 is the SMP's).
     fn read(&self, reg: u8) -> u8;
     /// $F3 write.
