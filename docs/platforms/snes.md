@@ -35,10 +35,10 @@ IndexedDB. A battery survives every reset, power-on included.
 
 | Part | Class | Doc |
 | --- | --- | --- |
-| 5A22's 65C816 core | `cpu.w65c816` | [`../cpu/65816.md`](../cpu/65816.md) — passes all 5 080 400 SingleStepTests/65816 vectors, bus traces included |
+| 5A22's 65C816 core | `cpu.w65c816` | [`../cpu/65816.md`](https://github.com/rsemu/rsemu-cpu-w65c816/blob/master/docs/cpu/65816.md) — passes all 5 080 400 SingleStepTests/65816 vectors, bus traces included |
 | 5A22's peripherals: NMI/IRQ timers, DMA/HDMA, multiply/divide, joypads, bus speed, DRAM refresh | `snes.scpu` | `src/dev/snes/scpu.rs` |
 | S-PPU (5C77 + 5C78) | `snes.ppu` | [`../devices/snes-ppu.md`](../devices/snes-ppu.md) |
-| Audio unit: SPC700, 64 KiB ARAM, timers, ports, boot ROM | `snes.apu` | [`../cpu/spc700.md`](../cpu/spc700.md) — all 256 000 SingleStepTests/spc700 vectors |
+| Audio unit: SPC700, 64 KiB ARAM, timers, ports, boot ROM | `snes.apu` | [`../cpu/spc700.md`](https://github.com/rsemu/rsemu-cpu-spc700/blob/master/docs/cpu/spc700.md) — all 256 000 SingleStepTests/spc700 vectors |
 | S-DSP | inside `snes.apu` | [`../devices/snes-dsp.md`](../devices/snes-dsp.md) |
 | 128 KiB WRAM and its B-bus port | `snes.wram` | `src/dev/snes/wram.rs` |
 | Cartridge: LoROM/HiROM/ExHiROM, battery SRAM | `snes.cart` | `src/dev/snes/cart.rs` |
