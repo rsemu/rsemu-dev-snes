@@ -34,9 +34,9 @@ exclude = [
 ]
 
 [dependencies]
-rsemu-core = { version = "0.2.3", default-features = false }
-rsemu-cpu-w65c816 = { version = "0.2", default-features = false }
-rsemu-cpu-spc700 = { version = "0.2", default-features = false }
+rsemu-core = { version = "0.2.3", default-features = false, optional = true }
+rsemu-cpu-w65c816 = { version = "0.2", default-features = false, optional = true }
+rsemu-cpu-spc700 = { version = "0.2", default-features = false, optional = true }
 
 [dev-dependencies]
 rsemu-core = { version = "0.2.3", features = ["test-support"] }
@@ -92,7 +92,7 @@ default = ["std", "dev-snes"]
 # ring buffer in audio RAM, the 8-tap FIR, feedback and the write-disable flag.
 # Scheduled on fullsnes's 32-slot per-sample timeline; integer arithmetic only.
 # Exposes the `SDsp` seam the S-SMP drives. `no_std + alloc`, no dependencies.
-dev-snes = ["rsemu-cpu-spc700/cpu-spc700", "rsemu-cpu-w65c816/cpu-w65c816"]
+dev-snes = ["dep:rsemu-core", "dep:rsemu-cpu-spc700", "rsemu-cpu-spc700/cpu-spc700", "dep:rsemu-cpu-w65c816", "rsemu-cpu-w65c816/cpu-w65c816"]
 
 # The Super Nintendo as a machine (machines/snes-ntsc.machine and
 # machines/snes-pal.machine plus the classes they name): the 5A22 -- a 65C816
@@ -103,10 +103,10 @@ machine-snes = ["dev-snes", "rsemu-cpu-spc700/cpu-spc700", "rsemu-cpu-w65c816/cp
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
-std = ["rsemu-core/std", "rsemu-cpu-spc700/std", "rsemu-cpu-w65c816/std"]
+std = ["rsemu-core?/std", "rsemu-cpu-spc700?/std", "rsemu-cpu-w65c816?/std"]
 
 # `core`'s `trace`, forwarded: the code here names it.
-trace = ["rsemu-core/trace", "rsemu-cpu-spc700/trace", "rsemu-cpu-w65c816/trace"]
+trace = ["rsemu-core?/trace", "rsemu-cpu-spc700?/trace", "rsemu-cpu-w65c816?/trace"]
 
 [lints.rust]
 # Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
