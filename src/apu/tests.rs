@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::props::Media;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::props::Media;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 fn apu() -> SnesApu {
     SnesApu::new(Box::new(NullDsp::default()))
@@ -297,7 +297,7 @@ fn a_cold_reset_reboots_and_clears_ram() {
 /// channel, and a reset does not clear them.
 #[test]
 fn the_smp_counts_its_brks_for_the_exc_channel() {
-    let _exc = crate::core::trace::counting_exceptions();
+    let _exc = rsemu_core::trace::counting_exceptions();
     // An IPL that is one BRK at $FFC0 whose vector ($FFDE, inside the
     // IPL overlay) points straight back at it.
     let mut ipl = [0u8; 64];

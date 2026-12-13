@@ -1,5 +1,5 @@
 use super::*;
-use crate::dev::snes::apu::NullDsp;
+use crate::apu::NullDsp;
 use alloc::boxed::Box;
 
 #[test]
@@ -16,9 +16,7 @@ fn the_nominal_rate_is_32_khz_stereo() {
 
 #[test]
 fn draining_interleaves_left_and_right() {
-    let apu = Arc::new(SnesApu::new(Box::new(
-        crate::dev::snes::dsp::SDspChip::new(),
-    )));
+    let apu = Arc::new(SnesApu::new(Box::new(crate::dsp::SDspChip::new())));
     apu.set_recording(true);
     apu.run_budget(32 * 10);
     let audio = SnesAudio::new(Arc::clone(&apu));

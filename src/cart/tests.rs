@@ -124,7 +124,7 @@ fn mirroring_follows_the_chip_split() {
 
 #[test]
 fn sram_survives_a_snapshot() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
     let image = Image::parse(&marked(MapMode::LoRom, 0x8_0000, 2, 1), None).unwrap();
     let saved = SnesCart::new(image.clone());
     write(&saved, 0x70_0123, 0x77).unwrap();

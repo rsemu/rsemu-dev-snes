@@ -1,7 +1,7 @@
 //! The S-CPU's on-chip peripherals: the 5A22's registers, DMA and HDMA, the
 //! timers, the multiplier and divider, the joypad ports, and the bus speed.
 //!
-//! The Ricoh 5A22 is a 65C816 core ([`cpu::w65c816`](crate::cpu::w65c816))
+//! The Ricoh 5A22 is a 65C816 core ([`cpu::w65c816`](rsemu_cpu_w65c816))
 //! with a set of peripherals on the same die. The core is its own device; this
 //! is everything else, as one device because it is one block of logic that
 //! shares one register decoder and one view of the beam:
@@ -119,27 +119,27 @@ use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::{Arc, Weak};
 
-use crate::core::device::{
+use crate::input::{Pad, pads};
+use crate::ppu::timing::{VBLANK_LINE, VBLANK_LINE_OVERSCAN};
+use crate::ppu::{Frame, SnesPpuBeam};
+use rsemu_core::device::{
     Arbitration, CycleGate, Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx,
     ResetKind, SinkPin,
 };
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::space::{
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region as MmioRegion, RegionRef,
     RequesterId,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, AtomicU32, AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::value::Width;
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::cpu::w65c816::{AccessTiming, BusCycle, Pins, TimingPort};
-use crate::dev::snes::input::{Pad, pads};
-use crate::dev::snes::ppu::timing::{VBLANK_LINE, VBLANK_LINE_OVERSCAN};
-use crate::dev::snes::ppu::{Frame, SnesPpuBeam};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, AtomicU32, AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::value::Width;
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
+use rsemu_cpu_w65c816::{AccessTiming, BusCycle, Pins, TimingPort};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "snes.scpu";
@@ -1302,7 +1302,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If the step is already registered.
-pub fn migrations(migrations: &mut crate::core::state::Migrations) -> Result<()> {
+pub fn migrations(migrations: &mut rsemu_core::state::Migrations) -> Result<()> {
     migrations.register(CLASS_NAME, 1, |r, out| {
         let body = r.take(r.remaining())?;
         out.extend_from_slice(body);
@@ -1319,7 +1319,7 @@ pub fn migrations(migrations: &mut crate::core::state::Migrations) -> Result<()>
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(reg: &mut crate::core::Registry) -> Result<()> {
+pub fn register(reg: &mut rsemu_core::Registry) -> Result<()> {
     reg.add(&CLASS)
 }
 
@@ -1328,7 +1328,7 @@ pub fn register(reg: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| Ok(Arc::new(SCpu::new(props)?)))
 }
 

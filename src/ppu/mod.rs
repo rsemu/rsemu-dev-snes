@@ -94,20 +94,20 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::clock::{ClockForest, ClockResult, DomainId};
-use crate::core::device::{
+use rsemu_core::clock::{ClockForest, ClockResult, DomainId};
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind, SinkPin,
 };
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::space::{
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::space::{
     AccessConstraints, MemAttrs, MemOps, MemResult, Region as MmioRegion, RegionRef,
 };
-use crate::core::state::{ChunkReader, ChunkWriter};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::value::Width;
-use crate::core::wire::{Level, WireId, WireSink, WireSource};
+use rsemu_core::state::{ChunkReader, ChunkWriter};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::value::Width;
+use rsemu_core::wire::{Level, WireId, WireSink, WireSource};
 
 pub use engine::{CGRAM_ENTRIES, Engine, FB_HEIGHT, FB_LEN, FB_WIDTH, OAM_LEN, VRAM_WORDS};
 pub use regs::{
@@ -727,7 +727,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(reg: &mut crate::core::Registry) -> Result<()> {
+pub fn register(reg: &mut rsemu_core::Registry) -> Result<()> {
     reg.add(&CLASS)
 }
 
@@ -832,14 +832,14 @@ impl Device for SnesPpu {
     }
 }
 
-impl crate::machine::Instance for SnesPpu {}
+impl rsemu_core::machine::Instance for SnesPpu {}
 
 /// Bind [`CLASS`] into the machine graph.
 ///
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| {
         Ok(Arc::new(SnesPpu::from_props(props)?))
     })
@@ -847,8 +847,8 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 
 /// What the validator should know about `snes.ppu`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS.name)
         .prop(PropSchema::new("region", ValueKind::Str).values(Region::NAMES))
         .prop(PropSchema::new("ppu1-version", ValueKind::Uint))

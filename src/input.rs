@@ -17,7 +17,7 @@
 //! machine description into a device constructor, and input crossing into
 //! the machine through one narrow, named seam is what makes it recordable.
 
-use crate::core::sync::{AtomicU16, Ordering};
+use rsemu_core::sync::{AtomicU16, Ordering};
 
 /// The sixteen bits of a pad, in the order the console reads them.
 pub mod buttons {
@@ -95,13 +95,13 @@ pub mod pads {
     use alloc::sync::Arc;
     use alloc::vec::Vec;
 
-    use crate::core::error::Result;
-    use crate::core::hosts::{HostKind, HostObjects};
-    use crate::core::props::Props;
-    use crate::core::record::{Channel, FnSink, InputSink};
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{HostKind, HostObjects};
+    use rsemu_core::props::Props;
+    use rsemu_core::record::{Channel, FnSink, InputSink};
 
     /// The kind a SNES pad port is filed under. Not `pad`: that kind's object
-    /// is the NES's eight-bit [`Pad`](crate::dev::nes::input::Pad) wherever
+    /// is the NES's eight-bit [`Pad`](https://github.com/rsemu/rsemu-dev-nes/blob/master/src/input.rs) wherever
     /// it is filed, and a lookup under one kind name must find one type.
     pub const KIND: HostKind = HostKind::door("snes-pad", make_sink);
 
@@ -179,20 +179,21 @@ pub mod pads {
 
     /// [`find`] as the seam sees it.
     #[must_use]
-    pub fn port(hosts: &HostObjects) -> Option<Arc<dyn crate::host::input::PadPort>> {
-        find(hosts).map(|pad| pad as Arc<dyn crate::host::input::PadPort>)
+    pub fn port(hosts: &HostObjects) -> Option<Arc<dyn rsemu_core::host::input::PadPort>> {
+        find(hosts).map(|pad| pad as Arc<dyn rsemu_core::host::input::PadPort>)
     }
 
-    /// This family's [`PadHook`](crate::host::input::PadHook): how a frontend
+    /// This family's [`PadHook`](rsemu_core::host::input::PadHook): how a frontend
     /// finds its pads without naming the family.
-    pub const HOOK: crate::host::input::PadHook = crate::host::input::PadHook::new("snes", port);
+    pub const HOOK: rsemu_core::host::input::PadHook =
+        rsemu_core::host::input::PadHook::new("snes", port);
 }
 
 /// The host's button mask in the pad's own order ([`buttons`]), B first: all
 /// twelve buttons.
-impl crate::host::input::PadPort for Pad {
+impl rsemu_core::host::input::PadPort for Pad {
     fn set(&self, port: usize, mask: u16) {
-        use crate::host::input::buttons as host;
+        use rsemu_core::host::input::buttons as host;
         let mut out = 0u16;
         for (from, to) in [
             (host::B, buttons::B),

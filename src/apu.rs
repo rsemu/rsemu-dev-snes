@@ -1,6 +1,6 @@
 //! The S-SMP: the SNES audio unit's processor side.
 //!
-//! One device, `snes.apu`, that **contains** the SPC700 ([`crate::cpu::spc700`])
+//! One device, `snes.apu`, that **contains** the SPC700 ([`rsemu_cpu_spc700`])
 //! together with everything on its private bus: 64 KiB of audio RAM, the
 //! sixteen registers at `$F0`–`$FF`, the three timers, the four communication
 //! ports, the boot ROM overlay at `$FFC0`, and — through [`SDsp`] — the S-DSP.
@@ -83,18 +83,18 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::dsp_seam::{Aram, SDsp};
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::registry::Registry;
-use crate::core::sched::{Budget, Consumed};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::registry::Registry;
+use rsemu_core::sched::{Budget, Consumed};
+use rsemu_core::space::{
     AccessConstraints, MemAttrs, MemOps, MemResult, Region as MmioRegion, RegionRef,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, AtomicU8, LockRank, Mutex, Ordering};
-use crate::core::value::Width;
-use crate::cpu::spc700::{self, Bus, Core};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, AtomicU8, LockRank, Mutex, Ordering};
+use rsemu_core::value::Width;
+use rsemu_cpu_spc700::{Bus, Core};
 
 /// The name a `map` statement reaches the S-CPU's side of the ports by.
 pub const CPUIO_REGION: &str = "cpuio";
@@ -306,7 +306,7 @@ struct SmpBus<'a> {
     ipl: &'a [u8; 64],
     ring: &'a Mutex<VecDeque<(i16, i16)>>,
     recording: bool,
-    vectors: &'a spc700::Vectors,
+    vectors: &'a rsemu_cpu_spc700::Vectors,
 }
 
 impl SmpBus<'_> {
@@ -486,8 +486,8 @@ pub struct SnesApu {
     aram_region: RegionRef,
     /// The SPC700's `TCALL`s and `BRK`s, for the `exc` trace channel. Beside
     /// `inner` rather than in it: `inner.core` is snapshotted and replaced on
-    /// reset, and this is wiring that must be neither (`spc700::Vectors`).
-    vectors: spc700::Vectors,
+    /// reset, and this is wiring that must be neither (`rsemu_cpu_spc700::Vectors`).
+    vectors: rsemu_cpu_spc700::Vectors,
 }
 
 impl fmt::Debug for SnesApu {
@@ -541,7 +541,7 @@ impl SnesApu {
             recording: AtomicBool::new(false),
             cpuio,
             aram_region,
-            vectors: spc700::Vectors::new(),
+            vectors: rsemu_cpu_spc700::Vectors::new(),
         }
     }
 
@@ -603,7 +603,7 @@ impl SnesApu {
 
     /// The SPC700's register file.
     #[must_use]
-    pub fn regs(&self) -> spc700::Regs {
+    pub fn regs(&self) -> rsemu_cpu_spc700::Regs {
         self.inner.lock().core.regs
     }
 
@@ -639,8 +639,12 @@ impl SnesApu {
 
     /// Disassemble `count` instructions at `pc` with side-effect-free reads.
     #[must_use]
-    pub fn disassemble(&self, pc: u16, count: usize) -> Vec<spc700::disasm::Disassembled> {
-        spc700::disasm::disassemble_run(pc, count, |a| Some(self.peek(a)))
+    pub fn disassemble(
+        &self,
+        pc: u16,
+        count: usize,
+    ) -> Vec<rsemu_cpu_spc700::disasm::Disassembled> {
+        rsemu_cpu_spc700::disasm::disassemble_run(pc, count, |a| Some(self.peek(a)))
     }
 
     fn with_bus<T>(&self, f: impl FnOnce(&mut SmpBus<'_>) -> T) -> T {
@@ -756,7 +760,7 @@ pub fn register(reg: &mut Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| {
         Ok(Arc::new(SnesApu::from_props(props)?))
     })
@@ -764,8 +768,8 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 
 /// What the validator should know about `snes.apu`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS.name)
         .prop(PropSchema::new("ipl", ValueKind::Media))
         .prop(PropSchema::new("record", ValueKind::Bool))
@@ -773,7 +777,7 @@ pub fn schema() -> crate::machine::validate::ClassSchema {
         .region(ARAM_REGION)
 }
 
-impl crate::machine::Instance for SnesApu {}
+impl rsemu_core::machine::Instance for SnesApu {}
 
 impl Device for SnesApu {
     fn class(&self) -> &'static DeviceClass {
@@ -782,7 +786,7 @@ impl Device for SnesApu {
 
     /// The S-SMP's processor is the one thing here that takes vectors, and
     /// this device is the instance path it has on a SNES.
-    fn exceptions(&self) -> Option<Vec<crate::core::trace::ExceptionCount>> {
+    fn exceptions(&self) -> Option<Vec<rsemu_core::trace::ExceptionCount>> {
         Some(self.vectors.report())
     }
 
@@ -813,7 +817,7 @@ impl Device for SnesApu {
     fn save(&self, w: &mut ChunkWriter<'_>) -> Result<()> {
         let inner = self.inner.lock();
         w.write_u32(STATE_VERSION)?;
-        spc700::save_core(&inner.core, w)?;
+        rsemu_cpu_spc700::save_core(&inner.core, w)?;
         w.write_u64(inner.debt)?;
         w.write_bytes(&inner.aram[..])?;
         let io = &inner.io;
@@ -850,7 +854,7 @@ impl Device for SnesApu {
                 "snes.apu snapshot is version {version}, this build reads {STATE_VERSION}"
             )));
         }
-        let core = spc700::load_core(r)?;
+        let core = rsemu_cpu_spc700::load_core(r)?;
         let debt = r.read_u64()?;
         let aram = r.read_bytes()?;
         if aram.len() != 0x10000 {

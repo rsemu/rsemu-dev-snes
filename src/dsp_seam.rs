@@ -5,8 +5,8 @@
 //! RAM on its own timeline. Neither half names the other's type: the SMP holds
 //! a `dyn SDsp`, and hands the DSP a `dyn Aram` on every clock.
 
-use crate::core::error::Result;
-use crate::core::state::{ChunkReader, ChunkWriter};
+use rsemu_core::error::Result;
+use rsemu_core::state::{ChunkReader, ChunkWriter};
 
 /// What the S-DSP needs of audio RAM: byte access by 16-bit address.
 pub trait Aram {

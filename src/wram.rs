@@ -34,15 +34,15 @@ use alloc::boxed::Box;
 use alloc::sync::Arc;
 use alloc::vec;
 
-use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::Props;
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::Props;
+use rsemu_core::space::{
     AccessConstraints, MemAttrs, MemOps, MemResult, RamStore, Region as MmioRegion, RegionRef,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::value::Width;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::value::Width;
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "snes.wram";
@@ -193,7 +193,7 @@ fn from_props(props: &Props) -> Result<Wram> {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(reg: &mut crate::core::Registry) -> Result<()> {
+pub fn register(reg: &mut rsemu_core::Registry) -> Result<()> {
     reg.add(&CLASS)
 }
 
@@ -250,21 +250,21 @@ impl Device for Wram {
     }
 }
 
-impl crate::machine::Instance for Wram {}
+impl rsemu_core::machine::Instance for Wram {}
 
 /// Bind [`CLASS`] into the machine graph.
 ///
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| Ok(Arc::new(from_props(props)?)))
 }
 
 /// What the validator should know about `snes.wram`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    crate::machine::validate::ClassSchema::new(CLASS.name)
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    rsemu_core::machine::validate::ClassSchema::new(CLASS.name)
         .region("")
         .region(RAM_REGION)
         .region(PORT_REGION)

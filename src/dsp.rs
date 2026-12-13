@@ -116,8 +116,8 @@
 use alloc::string::String;
 
 use super::dsp_seam::{Aram, SDsp};
-use crate::core::error::{Error, Result};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
 
 /// SMP clocks per output sample.
 pub const CLOCKS_PER_SAMPLE: u8 = 32;

@@ -20,11 +20,11 @@
 
 mod common;
 
-use crate::common::host::display::snes::capture;
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
+use rsemu_dev_snes::display::capture;
 use rsemu_dev_snes::input::{buttons, pads};
 
 /// The program at `$8000`, ROM offset 0.
@@ -121,15 +121,15 @@ fn image() -> Vec<u8> {
     rom
 }
 
-fn boot(board: &str) -> (Machine, crate::common::host::display::snes::SnesScanout) {
-    let entry = catalog::machine(board).expect("this build ships the board");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+fn boot(board: &str) -> (Machine, rsemu_dev_snes::display::SnesScanout) {
+    let catalog = common::catalog();
+    let entry = catalog.machine(board).expect("this build ships the board");
+    let mut options = catalog.build_options();
     options.realize.media.insert("cart", image());
     capture::install(&mut options).expect("a capture table");
     let pad = pads::open(&options.realize.hosts, "snes-pads").expect("the pad port");
     pad.set(0, buttons::B | buttons::START);
-    let registry = catalog::registry().expect("a registry");
-    let m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let m = rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .unwrap_or_else(|e| panic!("{board} does not realize: {e}"));
     let scanout = capture::take(&options.realize.hosts).expect("an S-PPU");
     (m, scanout)

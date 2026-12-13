@@ -16,15 +16,15 @@
 //!
 //! # Getting hold of the chip
 //!
-//! The same seam [`sms`](crate::dev::sms::display) documents: [`capture::install`] replaces
+//! The same seam [`sms`](https://github.com/rsemu/rsemu-dev-sms/blob/master/src/display.rs) documents: [`capture::install`] replaces
 //! the `snes.ppu` constructor with one that keeps a clone, and
 //! [`capture::take`] hands it back as a scanout after the build.
 
 use alloc::sync::Arc;
 
-use crate::dev::snes::ppu::timing::MASTER_PER_LINE;
-use crate::dev::snes::ppu::{SnesPpu, fb_index};
-use crate::host::display::{PixelFormat, Scanout, Surface, SurfaceInfo};
+use crate::ppu::timing::MASTER_PER_LINE;
+use crate::ppu::{SnesPpu, fb_index};
+use rsemu_core::host::display::{PixelFormat, Scanout, Surface, SurfaceInfo};
 
 /// One RGB555 value as host RGB.
 #[must_use]
@@ -113,20 +113,20 @@ pub fn frame_hash(ppu: &SnesPpu) -> u64 {
 }
 
 /// The interception that gets a host a concrete handle out of a described
-/// machine. A seam, not a design — see [`sms::capture`](crate::dev::sms::display::capture).
+/// machine. A seam, not a design — see [`sms::capture`](https://github.com/rsemu/rsemu-dev-sms/blob/master/src/display.rs).
 pub mod capture {
     use super::{Arc, SnesPpu, SnesScanout};
-    use crate::core::error::Result;
-    use crate::core::hosts::{Captured, HostKind, HostObjects};
-    use crate::dev::snes::ppu::CLASS;
-    use crate::machine::BuildOptions;
+    use crate::ppu::CLASS;
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{Captured, HostKind, HostObjects};
+    use rsemu_core::machine::BuildOptions;
 
     /// Replace the `snes.ppu` constructor in `options` with one that keeps a
     /// handle.
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if something else already claimed this
+    /// [`rsemu_core::Error::Config`] if something else already claimed this
     /// build's capture table.
     pub fn install(options: &mut BuildOptions) -> Result<()> {
         let ppus: Arc<Captured<SnesPpu>> =
@@ -155,22 +155,24 @@ pub mod capture {
     }
 }
 
-/// This adapter's [`DisplayHook`](crate::host::display::DisplayHook): how a
+/// This adapter's [`DisplayHook`](rsemu_core::host::display::DisplayHook): how a
 /// frontend finds the PPU's picture without naming the family.
-pub const HOOK: crate::host::display::DisplayHook = crate::host::display::DisplayHook::new(
-    "snes.ppu",
-    crate::host::display::DisplayHook::VIDEO,
-    capture::install,
-    take_hook,
-);
+pub const HOOK: rsemu_core::host::display::DisplayHook =
+    rsemu_core::host::display::DisplayHook::new(
+        "snes.ppu",
+        rsemu_core::host::display::DisplayHook::VIDEO,
+        capture::install,
+        take_hook,
+    );
 
 /// [`HOOK`]'s `take`: the adapter, boxed.
 fn take_hook(
-    hosts: &crate::core::hosts::HostObjects,
-    _machine: &crate::machine::Machine,
-) -> Option<alloc::boxed::Box<dyn crate::host::display::Scanout>> {
-    capture::take(hosts)
-        .map(|s| alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn crate::host::display::Scanout>)
+    hosts: &rsemu_core::hosts::HostObjects,
+    _machine: &rsemu_core::machine::Machine,
+) -> Option<alloc::boxed::Box<dyn rsemu_core::host::display::Scanout>> {
+    capture::take(hosts).map(|s| {
+        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn rsemu_core::host::display::Scanout>
+    })
 }
 
 #[cfg(test)]

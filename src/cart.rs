@@ -57,17 +57,17 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind,
 };
-use crate::core::error::{BusError, Error, Result};
-use crate::core::nvram::BatteryRam;
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::nvram::BatteryRam;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, MemAttrs, MemOps, MemResult, RamStore, Region as MmioRegion, RegionRef,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::value::Width;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::value::Width;
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "snes.cart";
@@ -577,7 +577,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(reg: &mut crate::core::Registry) -> Result<()> {
+pub fn register(reg: &mut rsemu_core::Registry) -> Result<()> {
     reg.add(&CLASS)
 }
 
@@ -640,14 +640,14 @@ impl Device for SnesCart {
     }
 }
 
-impl crate::machine::Instance for SnesCart {}
+impl rsemu_core::machine::Instance for SnesCart {}
 
 /// Bind [`CLASS`] into the machine graph.
 ///
 /// # Errors
 ///
 /// If the class name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS.name, |props| {
         Ok(Arc::new(SnesCart::from_props(props)?))
     })
@@ -655,8 +655,8 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 
 /// What the validator should know about `snes.cart`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS.name)
         .prop(PropSchema::new("rom", ValueKind::Media).required())
         .prop(PropSchema::new("map", ValueKind::Str).values(&["auto", "lorom", "hirom", "exhirom"]))

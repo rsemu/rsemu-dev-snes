@@ -14,8 +14,8 @@
 //! `m7_latch` by `$211B`-`$2120` **and** the mode-7 halves of `$210D`/`$210E`,
 //! which write both their BG1 scroll and the mode-7 scroll at once.
 
-use crate::core::error::Result;
-use crate::core::state::{ChunkReader, ChunkWriter};
+use rsemu_core::error::Result;
+use rsemu_core::state::{ChunkReader, ChunkWriter};
 
 use super::engine::{Engine, Field};
 

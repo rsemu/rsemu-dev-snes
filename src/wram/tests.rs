@@ -57,7 +57,7 @@ fn a_warm_reset_keeps_the_cells() {
 
 #[test]
 fn a_snapshot_round_trips() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
     let saved = Wram::new();
     saved.port.ram.write_u8(0x1_2345, 0x99).unwrap();
     port_write(&saved, 1, 0x77);

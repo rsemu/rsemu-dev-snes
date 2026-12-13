@@ -4,9 +4,9 @@
 //! gate and a bus.
 
 use super::*;
-use crate::core::space::RamStore;
-use crate::core::wire::{Wire, WireIdAllocator};
-use crate::dev::snes::input::buttons;
+use crate::input::buttons;
+use rsemu_core::space::RamStore;
+use rsemu_core::wire::{Wire, WireIdAllocator};
 
 const REGS: u64 = 0x4200;
 const DMA: u64 = 0x4300;
@@ -285,12 +285,12 @@ fn a_debug_read_changes_nothing() {
 
 #[test]
 fn a_snapshot_round_trips() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
     let fs = scpu();
     let saved = &fs.c;
     // With a beam, and part-way into a frame the PPU has already left: the
     // frame this device's tick is in is then state nothing else holds.
-    let ppu = crate::dev::snes::ppu::SnesPpu::default();
+    let ppu = crate::ppu::SnesPpu::default();
     *saved.shared.beam.lock() = Some(ppu.beam());
     ppu.advance_to(1364 * 300);
     saved.shared.advance_to(1364 * 100 + 7);
@@ -336,9 +336,9 @@ fn a_snapshot_round_trips() {
 
 #[test]
 fn a_v1_snapshot_loads_and_takes_its_frame_from_the_ppu() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
     let fs = scpu();
-    let ppu = crate::dev::snes::ppu::SnesPpu::default();
+    let ppu = crate::ppu::SnesPpu::default();
     *fs.c.shared.beam.lock() = Some(ppu.beam());
     ppu.advance_to(1364 * 50);
     fs.c.shared.advance_to(1364 * 50);
@@ -425,7 +425,7 @@ fn a_timer_target_the_beam_never_reaches_never_fires() {
     // taken modulo the line count — so the power-on value of $1FF in either
     // register fired an interrupt every line or every frame the moment a
     // program enabled the timer before setting it.
-    use crate::dev::snes::ppu::SnesPpu;
+    use crate::ppu::SnesPpu;
     // A little over a frame, with the two devices kept in step the way a
     // scheduler keeps them: the S-CPU measures its events from the beam.
     let run = |f: &Fixture, ppu: &SnesPpu| {
@@ -501,8 +501,8 @@ const LEADS: [Lead; 6] = [
 
 #[test]
 fn a_beam_event_fires_on_its_own_tick_wherever_the_ppu_has_got_to() {
-    use crate::dev::snes::ppu::SnesPpu;
-    use crate::dev::snes::ppu::timing::dot_start;
+    use crate::ppu::SnesPpu;
+    use crate::ppu::timing::dot_start;
     // V=10, H=135: one dot after the DRAM refresh event at dot 134. Every
     // event used to be re-derived, each time one fired, as "the PPU's distance
     // to that position, counted from the S-CPU's tick" — two different clocks.
@@ -536,7 +536,7 @@ fn a_beam_event_fires_on_its_own_tick_wherever_the_ppu_has_got_to() {
 
 #[test]
 fn hdma_and_refresh_run_once_a_line_wherever_the_ppu_has_got_to() {
-    use crate::dev::snes::ppu::SnesPpu;
+    use crate::ppu::SnesPpu;
     // One HDMA channel writing one byte a line to $2100 from a table of
     // single-line entries, so the byte on the B-bus counts the transfers.
     for lead in LEADS {
@@ -588,7 +588,7 @@ fn wrio_comes_up_high_so_the_counters_can_be_latched() {
     // The register came up $FF and the PPU's input came up low, because the
     // level only ever reached the PPU from a *write* to $4201 — so a program
     // that left WRIO alone, as most do, read $2137 and latched nothing.
-    use crate::dev::snes::ppu::SnesPpu;
+    use crate::ppu::SnesPpu;
     let f = scpu();
     let ppu = SnesPpu::default();
     *f.c.shared.beam.lock() = Some(ppu.beam());

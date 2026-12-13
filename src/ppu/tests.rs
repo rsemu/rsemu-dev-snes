@@ -7,12 +7,12 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, ExportId, ResetKind};
-use crate::core::props::Props;
-use crate::core::space::{MemAttrs, MemOps, RegionKind};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::Mutex;
-use crate::core::wire::{Level, Wire, WireId, WireIdAllocator, WireSink, WireSource};
+use rsemu_core::device::{Device, ExportId, ResetKind};
+use rsemu_core::props::Props;
+use rsemu_core::space::{MemAttrs, MemOps, RegionKind};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::Mutex;
+use rsemu_core::wire::{Level, Wire, WireId, WireIdAllocator, WireSink, WireSource};
 
 use super::timing::{MASTER_PER_LINE, dot_start};
 use super::*;
@@ -1388,8 +1388,8 @@ fn a_truncated_snapshot_is_refused() {
     let mut writer = StateWriter::new(MachineShape::new());
     {
         let mut chunk = writer.chunk("ppu", CLASS.name, CLASS.version).unwrap();
-        crate::core::state::Sink::write_u32(&mut chunk, 1).unwrap();
-        crate::core::state::Sink::write_bytes(&mut chunk, &[0; 10]).unwrap();
+        rsemu_core::state::Sink::write_u32(&mut chunk, 1).unwrap();
+        rsemu_core::state::Sink::write_bytes(&mut chunk, &[0; 10]).unwrap();
     }
     let bytes = writer.to_vec().unwrap();
     let reader = StateReader::new(&bytes).unwrap();

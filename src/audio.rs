@@ -14,8 +14,8 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::dev::snes::apu::{SAMPLE_DIVISOR, SnesApu};
-use crate::host::audio::{AudioSource, SampleFormat, StreamInfo, gcd};
+use crate::apu::{SAMPLE_DIVISOR, SnesApu};
+use rsemu_core::host::audio::{AudioSource, SampleFormat, StreamInfo, gcd};
 
 /// 32 000 / 1 Hz: the nominal 24.576 MHz crystal over 24 × 32.
 pub const NOMINAL_SAMPLE_RATE: (u64, u64) = (32_000, 1);
@@ -75,10 +75,10 @@ impl AudioSource for SnesAudio {
 /// machine, the same seam `audio::sms::capture` is.
 pub mod capture {
     use super::{Arc, SAMPLE_DIVISOR, SnesApu, SnesAudio};
-    use crate::core::error::Result;
-    use crate::core::hosts::{Captured, HostKind, HostObjects};
-    use crate::dev::snes::apu::CLASS;
-    use crate::machine::{BuildOptions, Machine};
+    use crate::apu::CLASS;
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{Captured, HostKind, HostObjects};
+    use rsemu_core::machine::{BuildOptions, Machine};
 
     /// Replace `snes.apu`'s constructor with one that keeps a handle and
     /// switches recording on. Recording changes nothing guest-visible: the
@@ -125,19 +125,19 @@ pub mod capture {
     }
 }
 
-/// This adapter's [`AudioHook`](crate::host::audio::AudioHook): how a
+/// This adapter's [`AudioHook`](rsemu_core::host::audio::AudioHook): how a
 /// frontend finds the S-DSP's sound without naming the family.
-pub const HOOK: crate::host::audio::AudioHook =
-    crate::host::audio::AudioHook::new("snes.apu", install_hook, take_hook);
+pub const HOOK: rsemu_core::host::audio::AudioHook =
+    rsemu_core::host::audio::AudioHook::new("snes.apu", install_hook, take_hook);
 
 /// [`HOOK`]'s `install`: only when somebody is listening. The interception's
 /// one effect on the machine is to switch the chip's `record` flag on, which
 /// the shipped machine files leave off, and a ring nobody drains is work for
 /// nothing. Nothing guest-visible either way.
 fn install_hook(
-    options: &mut crate::machine::BuildOptions,
-    request: &crate::host::audio::AudioRequest,
-) -> crate::core::error::Result<()> {
+    options: &mut rsemu_core::machine::BuildOptions,
+    request: &rsemu_core::host::audio::AudioRequest,
+) -> rsemu_core::error::Result<()> {
     if request.listening {
         capture::install(options)
     } else {
@@ -147,11 +147,11 @@ fn install_hook(
 
 /// [`HOOK`]'s `take`: the adapter, boxed.
 fn take_hook(
-    hosts: &crate::core::hosts::HostObjects,
-    machine: &crate::machine::Machine,
-) -> Option<alloc::boxed::Box<dyn crate::host::audio::AudioSource>> {
+    hosts: &rsemu_core::hosts::HostObjects,
+    machine: &rsemu_core::machine::Machine,
+) -> Option<alloc::boxed::Box<dyn rsemu_core::host::audio::AudioSource>> {
     capture::take(hosts, machine).map(|s| {
-        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn crate::host::audio::AudioSource>
+        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn rsemu_core::host::audio::AudioSource>
     })
 }
 

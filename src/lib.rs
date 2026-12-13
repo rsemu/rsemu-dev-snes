@@ -1,4 +1,7 @@
 //! Nintendo Super Famicom / SNES devices.
+
+#![cfg(feature = "dev-snes")]
+
 //!
 //! | Module | Class | Covers |
 //! | --- | --- | --- |
@@ -11,7 +14,6 @@
 //! | [`input`] | — | the pad seam: what the host holds on the two controllers (`dev-snes`) |
 //! | [`ppu`] | `snes.ppu` | the S-PPU (5C77 + 5C78): registers, VRAM/CGRAM/OAM, modes 0-7, sprites, windows, colour math, beam timing |
 
-#![cfg(feature = "dev-snes")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -19,29 +21,6 @@ extern crate alloc;
 
 /// Package version of this crate, for recording the build alongside a snapshot.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
-// moved out of the rsemu monolith and still names `crate::core::…`,
-// `crate::dev::…` and so on; these resolve those paths to the crates that
-// hold them now. Transitional: the paths can be rewritten to the direct form
-// at leisure.
-#[allow(unused_imports)]
-use rsemu_core as core;
-#[allow(unused_imports)]
-use rsemu_core::host;
-#[allow(unused_imports)]
-use rsemu_core::machine;
-#[allow(unused_imports)]
-pub(crate) mod cpu {
-    pub(crate) use rsemu_cpu_spc700 as spc700;
-    pub(crate) use rsemu_cpu_w65c816 as w65c816;
-}
-#[allow(unused_imports)]
-pub(crate) mod dev {
-    pub(crate) use crate as snes;
-    pub(crate) use rsemu_core::dev::*;
-    pub(crate) use rsemu_core::dt::fdt;
-}
 
 pub mod cart;
 
@@ -64,19 +43,19 @@ pub mod display;
 
 use alloc::vec::Vec;
 
-use crate::core::error::Result;
+use rsemu_core::error::Result;
 
 pub mod machines;
 
 /// Register the Super NES family with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `dev-snes`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `dev-snes`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("dev-snes", crate::VERSION, |c| {
         c.add_classes(register_classes, bind, schemas())?;
         scpu::migrations(c.migrations_mut())?;
@@ -94,7 +73,7 @@ pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
 ///
 /// If something already claimed one of the names.
 // The DSP has no class of its own; a DSP-only build has nothing to add.
-pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register_classes(registry: &mut rsemu_core::Registry) -> Result<()> {
     cart::register(registry)?;
     wram::register(registry)?;
     ppu::register(registry)?;
@@ -109,7 +88,7 @@ pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
 ///
 /// If one of the classes is already bound.
 // The DSP has no class of its own; a DSP-only build has nothing to add.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     cart::bind(bindings)?;
     wram::bind(bindings)?;
     ppu::bind(bindings)?;
@@ -121,7 +100,7 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 /// What the validator should know about every SNES class this build has.
 #[must_use]
 #[allow(unused_mut, clippy::vec_init_then_push)]
-pub fn schemas() -> Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> Vec<rsemu_core::machine::validate::ClassSchema> {
     let mut out = Vec::new();
     out.extend([cart::schema(), wram::schema()]);
     out.push(ppu::schema());
